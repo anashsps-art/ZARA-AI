@@ -11,6 +11,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -19,21 +20,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract project
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y unzip
-          unzip ZARA_AI_Android_Project.zip -d extracted
+        run: unzip ZARA_AI_Android_Project.zip -d extracted
 
       - name: Build APK
-        run: |
-          find extracted -name gradlew -type f
-          cd extracted/ZARA_AI
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        working-directory: extracted/ZARA_AI
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ZARA-APK
-          path: extracted/**/app/build/outputs/apk/debug/*.apk
+          path: extracted/ZARA_AI/app/build/outputs/apk/debug/*.apk
+
